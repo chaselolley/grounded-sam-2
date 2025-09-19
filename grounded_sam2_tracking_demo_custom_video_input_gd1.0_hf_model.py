@@ -16,10 +16,11 @@ from utils.video_utils import create_video_from_images
 """
 Hyperparam for Ground and Tracking
 """
-MODEL_ID = "IDEA-Research/grounding-dino-tiny"
-VIDEO_PATH = "./assets/hippopotamus.mp4"
-TEXT_PROMPT = "hippopotamus."
-OUTPUT_VIDEO_PATH = "./hippopotamus_tracking_demo.mp4"
+# MODEL_ID = "IDEA-Research/grounding-dino-base"
+MODEL_ID = "rziga/mm_grounding_dino_large_all"
+VIDEO_PATH = "./assets/chickens3_short.mp4"
+TEXT_PROMPT = "chicken. hen. rooster. chick. poultry."
+OUTPUT_VIDEO_PATH = "./chicken_tracking_demo.mp4"
 SOURCE_VIDEO_FRAME_DIR = "./custom_video_frames"
 SAVE_TRACKING_RESULTS_DIR = "./tracking_results"
 PROMPT_TYPE_FOR_VIDEO = "box" # choose from ["point", "box", "mask"]
@@ -94,8 +95,8 @@ with torch.no_grad():
 results = processor.post_process_grounded_object_detection(
     outputs,
     inputs.input_ids,
-    box_threshold=0.4,
-    text_threshold=0.3,
+    threshold=0.25,
+    text_threshold=0.2,
     target_sizes=[image.size[::-1]]
 )
 
@@ -104,6 +105,7 @@ confidences = results[0]["scores"].cpu().numpy().tolist()
 class_names = results[0]["labels"]
 
 print(input_boxes)
+print(confidences)
 
 # prompt SAM image predictor to get the mask for the object
 image_predictor.set_image(np.array(image.convert("RGB")))
@@ -112,6 +114,7 @@ image_predictor.set_image(np.array(image.convert("RGB")))
 OBJECTS = class_names
 
 print(OBJECTS)
+print(f"There were {len(OBJECTS)} objects identified.")
 
 # prompt SAM 2 image predictor to get the mask for the object
 masks, scores, logits = image_predictor.predict(
